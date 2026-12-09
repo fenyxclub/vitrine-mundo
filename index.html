@@ -42,6 +42,8 @@ nav button[aria-current=page]{background:var(--t);color:var(--on);font-weight:65
 .hide{display:none}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;background:var(--t);color:var(--on);padding:10px 16px;border-radius:99px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.on{opacity:1}
+input,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px}
+input:focus,textarea:focus{outline:2px solid var(--t)}
 </style>
 </head>
 <body>
@@ -182,14 +184,15 @@ document.addEventListener("click",function(e){var b=e.target.closest("button");i
 });
 function num(x){var v=parseFloat(String(x).replace(/\./g,"").replace(",","."));return isNaN(v)||v<0?0:v}
 function oSave(){try{localStorage.setItem(OKEY,JSON.stringify(O))}catch(e){}}
-function oFill(){$("o-nome").value=O.nome||"";$("o-zap").value=O.zap||"";$("o-usd").value=O.usd||"";$("o-eur").value=O.eur||"";
+function oFill(){$("o-nome").value=O.nome||"";$("o-zap").value=O.zap||"";$("o-usd").value=O.usd||"";$("o-eur").value=O.eur||"";oList()}
+function oList(){
  $("o-list").innerHTML=O.prods.map(function(p,i){return '<div class="li"><div><b>'+esc(p.pt)+'</b><div class="m">R$ '+p.pr+(p.en?" · EN":"")+(p.es?" · ES":"")+'</div></div><button class="g" type="button" data-del="'+i+'" style="min-height:36px">Tirar</button></div>'}).join("")||'<div class="note">Nenhum produto ainda.</div>'}
 function setMode(m){try{localStorage.setItem("vitrine-mundo.mode",m)}catch(e){}location.hash="";location.reload()}
 if(CUST){$("nav").style.gridTemplateColumns="repeat(2,1fr)";$("n-help").className="hide"}
 else if(EX){$("nav").style.gridTemplateColumns="repeat(3,1fr)"}
 else{$("n-own").className="";$("nav").style.gridTemplateColumns="repeat(4,1fr)";oFill();
  $("o-save").onclick=function(){O.nome=$("o-nome").value.trim();O.zap=$("o-zap").value.trim();O.usd=num($("o-usd").value)||"";O.eur=num($("o-eur").value)||"";oSave();toast("Salvo")};
- $("o-add").onclick=function(){var n=$("o-pn").value.trim(),pr=num($("o-pp").value);if(!n||!pr){toast("Digite o nome e o preço");return}O.prods.push({pt:n,en:$("o-pe").value.trim(),es:$("o-ps").value.trim(),pr:pr,d:$("o-pd").value.trim()});oSave();$("o-pn").value=$("o-pe").value=$("o-ps").value=$("o-pp").value=$("o-pd").value="";oFill();toast("Produto adicionado")};
+ $("o-add").onclick=function(){var n=$("o-pn").value.trim(),pr=num($("o-pp").value);if(!n||!pr){toast("Digite o nome e o preço");return}O.prods.push({pt:n,en:$("o-pe").value.trim(),es:$("o-ps").value.trim(),pr:pr,d:$("o-pd").value.trim()});oSave();$("o-pn").value=$("o-pe").value=$("o-ps").value=$("o-pp").value=$("o-pd").value="";oList();toast("Produto adicionado")};
  $("o-gen").onclick=function(){O.nome=$("o-nome").value.trim();O.zap=$("o-zap").value.trim();O.usd=num($("o-usd").value)||"";O.eur=num($("o-eur").value)||"";oSave();
   if(!O.nome||String(O.zap).replace(/\D/g,"").length<10||!O.prods.length){toast("Preencha nome, WhatsApp e ao menos 1 produto");return}
   var link=location.origin+location.pathname+"#c="+b64e({n:O.nome,z:O.zap,u:O.usd||0,e:O.eur||0,p:O.prods.map(function(p){return[p.pt,p.en,p.es,p.pr,p.d]})});
@@ -197,7 +200,7 @@ else{$("n-own").className="";$("nav").style.gridTemplateColumns="repeat(4,1fr)";
  $("o-copy").onclick=function(){var t=$("o-link").value;if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){toast("Link copiado")},function(){$("o-link").select();toast("Copie o texto")})}else{$("o-link").select();toast("Copie o texto")}};
  $("o-ex").onclick=function(){setMode("ex")};
  $("o-clr").onclick=function(){if(confirm("Apagar seus dados deste aparelho?")){try{localStorage.removeItem(OKEY);localStorage.removeItem(KEY)}catch(e){}location.reload()}};
- document.addEventListener("click",function(e){var b=e.target.closest("button");if(b&&b.dataset.del!==undefined&&b.closest("#o-list")){O.prods.splice(+b.dataset.del,1);oSave();oFill()}});
+ document.addEventListener("click",function(e){var b=e.target.closest("button");if(b&&b.dataset.del!==undefined&&b.closest("#o-list")){O.prods.splice(+b.dataset.del,1);oSave();oList()}});
  if(!O.prods.length)document.getElementById("n-own").click();
 }
 document.addEventListener("click",function(e){if(e.target.id==="exout")setMode("")});
